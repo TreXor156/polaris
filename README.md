@@ -1,5 +1,4 @@
-# polaris
-# 🧭 Project Polaris — Enterprise Knowledge & Enablement Engine
+# 🧭 Project Polaris: Enterprise Knowledge & Enablement Engine
 
 **Project Polaris** is a serverless internal knowledge base and enablement portal built on **GitHub Pages**, **Google Sheets**, **Google Apps Script**, and the **Gemini API**.
 
