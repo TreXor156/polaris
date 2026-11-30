@@ -1003,8 +1003,9 @@ function viewPage(pageId, bookId, shouldScrollTop = true) {
   if (heroSection) heroSection.classList.add("hidden");
   if (mainFooter) mainFooter.classList.add("hidden");
 
-  // Determine current chapter index & Next Chapter target
+  // Determine current chapter index, Previous Chapter, and Next Chapter targets
   const currentIdx = pagesInBook.findIndex(p => String(p.page_id || "").trim() === cleanPageId);
+  const prevPage = currentIdx > 0 ? pagesInBook[currentIdx - 1] : null;
   const nextPage = currentIdx >= 0 && currentIdx < pagesInBook.length - 1 ? pagesInBook[currentIdx + 1] : null;
   const bookTitle = currentBook ? currentBook.title : "Playbook";
   const pageTitle = page.title || "Untitled Page";
@@ -1092,6 +1093,21 @@ function viewPage(pageId, bookId, shouldScrollTop = true) {
       </div>
     `
     : "";
+
+  // Left Zone of Floating Dock: "Back to Library" on Chapter 1, "Previous Chapter" on Chapter 2+
+  const dockLeftNavHtml = prevPage
+    ? `<button type="button"
+               onclick="viewPage('${String(prevPage.page_id).trim()}', '${activeBookId}')"
+               class="inline-flex items-center gap-1.5 text-xs font-semibold text-polaris-primary-container hover:underline cursor-pointer">
+         <span aria-hidden="true">&larr;</span>
+         <span>Previous Chapter</span>
+       </button>`
+    : `<button type="button"
+               onclick="exitReaderView()"
+               class="inline-flex items-center gap-1.5 text-xs font-semibold text-polaris-primary-container hover:underline cursor-pointer">
+         <span aria-hidden="true">&larr;</span>
+         <span>Back to Library</span>
+       </button>`;
 
   // Right Zone of Floating Dock: Purple Next Chapter button (single arrow) or Finish button
   const nextChapterButtonHtml = nextPage
@@ -1196,14 +1212,9 @@ function viewPage(pageId, bookId, shouldScrollTop = true) {
       <div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-polaris-border-subtle shadow-[0_-4px_12px_rgba(15,23,42,0.05)]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
 
-          <!-- Left Zone: Back to Library Only -->
+          <!-- Left Zone: Context-Aware Navigation ("Back to Library" on Ch. 1, "Previous Chapter" on Ch. 2+) -->
           <div class="shrink-0">
-            <button type="button"
-                    onclick="exitReaderView()"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-polaris-primary-container hover:underline cursor-pointer">
-              <span aria-hidden="true">&larr;</span>
-              <span>Back to Library</span>
-            </button>
+            ${dockLeftNavHtml}
           </div>
 
           <!-- Center Zone: Progress Bar (% Left | Track | X / Y Chapters Right) -->
