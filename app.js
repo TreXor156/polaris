@@ -401,14 +401,14 @@ function populateCategories() {
   const distinctCategories = [...new Set(libraryBooks.map(b => (b.category || "").trim()).filter(Boolean))];
 
   const activePillClasses = "bg-polaris-primary-container text-white font-bold shadow-sm";
-  const inactivePillClasses = "text-slate-700 font-normal hover:text-slate-900";
+  const inactivePillClasses = "text-slate-700 font-normal hover:text-slate-900 hover:bg-white/60";
 
   categoryTabsContainer.innerHTML = `
-    <button type="button" class="cat-pill px-4 py-1.5 rounded-full transition cursor-pointer ${activeCategoryFilter === 'ALL' ? activePillClasses : inactivePillClasses}" data-category="ALL">
+    <button type="button" role="tab" aria-selected="${activeCategoryFilter === 'ALL'}" class="cat-pill px-4 py-1.5 rounded-full transition cursor-pointer ${activeCategoryFilter === 'ALL' ? activePillClasses : inactivePillClasses}" data-category="ALL">
       All Materials
     </button>
     ${distinctCategories.map(cat => `
-      <button type="button" class="cat-pill px-4 py-1.5 rounded-full transition cursor-pointer ${activeCategoryFilter === cat ? activePillClasses : inactivePillClasses}" data-category="${cat}">
+      <button type="button" role="tab" aria-selected="${activeCategoryFilter === cat}" class="cat-pill px-4 py-1.5 rounded-full transition cursor-pointer ${activeCategoryFilter === cat ? activePillClasses : inactivePillClasses}" data-category="${cat}">
         ${cat}
       </button>
     `).join("")}
@@ -418,11 +418,13 @@ function populateCategories() {
     btn.addEventListener("click", (e) => {
       categoryTabsContainer.querySelectorAll(".cat-pill").forEach(b => {
         b.classList.remove("bg-polaris-primary-container", "text-white", "font-bold", "shadow-sm");
-        b.classList.add("text-slate-700", "font-normal", "hover:text-slate-900");
+        b.classList.add("text-slate-700", "font-normal", "hover:text-slate-900", "hover:bg-white/60");
+        b.setAttribute("aria-selected", "false");
       });
 
-      e.currentTarget.classList.remove("text-slate-700", "font-normal", "hover:text-slate-900");
+      e.currentTarget.classList.remove("text-slate-700", "font-normal", "hover:text-slate-900", "hover:bg-white/60");
       e.currentTarget.classList.add("bg-polaris-primary-container", "text-white", "font-bold", "shadow-sm");
+      e.currentTarget.setAttribute("aria-selected", "true");
 
       activeCategoryFilter = e.currentTarget.getAttribute("data-category");
       applyFilters();
